@@ -67,11 +67,23 @@ function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();makeMaze();
 function reset(){makeMaze();time=0;won=false;particles=[];document.getElementById('collect').textContent='0 / 3';document.querySelectorAll('.dot').forEach(d=>d.classList.remove('on'));document.getElementById('progressLabel').textContent='EXPLORING';started=true;document.getElementById('overlay').classList.add('hidden')}
 document.getElementById('start').onclick=()=>reset();document.getElementById('reset').onclick=()=>reset();
-addEventListener('keydown',e=>{keys[e.key.toLower?e.key.toLower():e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventEvent?.();});
-addEventListener('keyup',e=>keys[e.key.toLower?e.key.toLower():e.key]=false);
-// Map arrows separately
-addEventListener('keydown',e=>{if(e.key==='ArrowUp')keys.w=true;if(e.key==='ArrowDown')keys.s=true;if(e.key==='ArrowLeft')keys.a=true;if(e.key==='ArrowRight')keys.d=true});
-addEventListener('keyup',e=>{if(e.key==='ArrowUp')keys.w=false;if(e.key==='ArrowDown')keys.s=false;if(e.key==='ArrowLeft')keys.a=false;if(e.key==='ArrowRight')keys.d=false});
+function movementKey(e){
+  const k=e.key.toLowerCase();
+  if(k==='arrowup')return 'w';
+  if(k==='arrowdown')return 's';
+  if(k==='arrowleft')return 'a';
+  if(k==='arrowright')return 'd';
+  return k;
+}
+addEventListener('keydown',e=>{
+  const k=movementKey(e);
+  if(['w','a','s','d'].includes(k)){e.preventDefault();keys[k]=true}
+});
+addEventListener('keyup',e=>{
+  const k=movementKey(e);
+  if(['w','a','s','d'].includes(k)){e.preventDefault();keys[k]=false}
+});
+addEventListener('blur',()=>keys={});
 document.querySelectorAll('.key').forEach(el=>{const k=el.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;el.classList.add('down')};const up=e=>{e.preventDefault();keys[k]=false;el.classList.remove('down')};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up)});
 function canMove(x,y){const r=.18;return maze[Math.floor(y-r)][Math.floor(x-r)]===0&&maze[Math.floor(y-r)][Math.floor(x+r)]===0&&maze[Math.floor(y+r)][Math.floor(x-r)]===0&&maze[Math.floor(y+r)][Math.floor(x+r)]===0}
 function update(dt){if(!started||won)return;time+=dt;const speed=3.15*dt;let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);if(dx&&dy){dx*=.707;dy*=.707}if(canMove(player.x+dx*speed,player.y))player.x+=dx*speed;if(canMove(player.x,player.y+dy*speed))player.y+=dy*speed;
